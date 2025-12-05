@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
 
-echo "🚀 Starting MLflow Tracking Server..."
-echo "📍 Backend Store URI: ${MLFLOW_BACKEND_STORE_URI}"
-echo "☁️ Default Artifact Root: ${MLFLOW_DEFAULT_ARTIFACT_ROOT}"
-echo "🌐 Host: 0.0.0.0:5001"
+echo "ðŸš€ Starting MLflow Tracking Server..."
+echo "ðŸ“ Backend Store URI: ${MLFLOW_BACKEND_STORE_URI}"
+echo "â˜ï¸ Default Artifact Root: ${MLFLOW_DEFAULT_ARTIFACT_ROOT}"
+echo "ðŸŒ Host: 0.0.0.0:5001"
 
 # Create MLflow directory
 mkdir -p /tmp/mlruns
-echo "✅ MLflow directory created"
+echo "âœ… MLflow directory created"
 
 # Start MLflow server with proper signal handling
 exec mlflow server \

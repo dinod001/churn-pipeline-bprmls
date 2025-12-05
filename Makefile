@@ -1,4 +1,4 @@
-SHELL := /usr/bin/env bash
+SHELL := /bin/bash
 .ONESHELL:
 
 .PHONY: all clean install setup-dirs train-pipeline data-pipeline inference-pipeline help test
@@ -619,7 +619,7 @@ rds-clear-airflow-cache:
 	@echo "🗑️  Truncating RDS tables..."
 	@set -a && [ -f .env ] && . .env && set +a && \
 	PGPASSWORD="$${RDS_PASSWORD:-$(RDS_PASSWORD)}" psql "sslmode=require host=$${RDS_HOST:-$(RDS_HOST)} port=$${RDS_PORT:-$(RDS_PORT)} dbname=$${RDS_AIRFLOW_DB:-$(RDS_AIRFLOW_DB)} user=$${RDS_USER:-$(RDS_USER)}" \
-	  -c "SET session_replication_role = 'replica'; TRUNCATE TABLE task_instance CASCADE; TRUNCATE TABLE dag_run CASCADE; TRUNCATE TABLE xcom CASCADE; TRUNCATE TABLE log CASCADE; TRUNCATE TABLE import_error CASCADE; TRUNCATE TABLE job CASCADE; DELETE FROM dag; SET session_replication_role = 'origin';"
+	  -c "SET session_replication_role = 'replica'; TRUNCATE TABLE task_instance CASCADE; TRUNCATE TABLE dag_run CASCADE; TRUNCATE TABLE xcom CASCADE; TRUNCATE TABLE log CASCADE; TRUNCATE TABLE import_error CASCADE; TRUNCATE TABLE job CASCADE; DELETE FROM dag; SET session_replication_role = 'origin';" > /dev/null 2>&1
 	@echo "📊 Verifying table counts..."
 	@set -a && [ -f .env ] && . .env && set +a && \
 	PGPASSWORD="$${RDS_PASSWORD:-$(RDS_PASSWORD)}" psql "sslmode=require host=$${RDS_HOST:-$(RDS_HOST)} port=$${RDS_PORT:-$(RDS_PORT)} dbname=$${RDS_AIRFLOW_DB:-$(RDS_AIRFLOW_DB)} user=$${RDS_USER:-$(RDS_USER)}" \
@@ -662,7 +662,7 @@ clean-all:
 	@set -a && [ -f .env ] && . .env && set +a && \
 	if [ -n "$${RDS_HOST:-}" ] && [ -n "$${RDS_PASSWORD:-}" ]; then \
 		echo "🗑️  Truncating RDS Airflow tables..."; \
-		PGPASSWORD="$${RDS_PASSWORD}" psql "sslmode=require host=$${RDS_HOST} port=$${RDS_PORT:-5432} dbname=$${RDS_AIRFLOW_DB:-airflow} user=$${RDS_USER:-postgres}" -c "SET session_replication_role = 'replica'; TRUNCATE TABLE task_instance CASCADE; TRUNCATE TABLE dag_run CASCADE; TRUNCATE TABLE xcom CASCADE; TRUNCATE TABLE log CASCADE; TRUNCATE TABLE import_error CASCADE; TRUNCATE TABLE job CASCADE; DELETE FROM dag; SET session_replication_role = 'origin';" 2>/dev/null && echo "✅ RDS Airflow tables flushed" || echo "⚠️  RDS flush failed (may not exist yet)"; \
+		PGPASSWORD="$${RDS_PASSWORD}" psql "sslmode=require host=$${RDS_HOST} port=$${RDS_PORT:-5432} dbname=$${RDS_AIRFLOW_DB:-airflow} user=$${RDS_USER:-postgres}" -c "SET session_replication_role = 'replica'; TRUNCATE TABLE task_instance CASCADE; TRUNCATE TABLE dag_run CASCADE; TRUNCATE TABLE xcom CASCADE; TRUNCATE TABLE log CASCADE; TRUNCATE TABLE import_error CASCADE; TRUNCATE TABLE job CASCADE; DELETE FROM dag; SET session_replication_role = 'origin';" > /dev/null 2>&1 && echo "✅ RDS Airflow tables flushed" || echo "⚠️  RDS flush failed (may not exist yet)"; \
 	else \
 		echo "⏭️  Skipped (no RDS credentials in .env)"; \
 	fi
@@ -741,7 +741,7 @@ setup-analytics-tables:
 	@echo "🗄️  Creating RDS analytics tables..."
 	@set -a && [ -f .env ] && . .env && set +a && \
 	if [ -n "$${RDS_HOST:-}" ] && [ -n "$${RDS_PASSWORD:-}" ]; then \
-		PGPASSWORD="$${RDS_PASSWORD}" psql "sslmode=require host=$${RDS_HOST} port=$${RDS_PORT:-5432} dbname=$${RDS_DB_NAME:-postgres} user=$${RDS_USERNAME:-postgres}" -f sql/create_analytics_tables.sql && \
+		PGPASSWORD="$${RDS_PASSWORD}" psql "sslmode=require host=$${RDS_HOST} port=$${RDS_PORT:-5432} dbname=$${RDS_DB_NAME:-postgres} user=$${RDS_USERNAME:-postgres}" -f sql/create_analytics_tables.sql > /dev/null 2>&1 && \
 		echo "✅ Analytics tables created successfully!" || \
 		(echo "❌ Failed to create analytics tables" && exit 1); \
 	else \
